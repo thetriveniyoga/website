@@ -13,6 +13,53 @@ layout: default
     <div class="post-content text-stone-700 leading-relaxed">
         {{ content }}
     </div>
+
+    {% assign newer_post = nil %}
+    {% assign older_post = nil %}
+    {% assign found_current_post = false %}
+    {% for post in site.posts %}
+    {% if post.url == page.url %}
+    {% assign found_current_post = true %}
+    {% elsif found_current_post %}
+    {% if older_post == nil %}
+    {% assign older_post = post %}
+    {% endif %}
+    {% else %}
+    {% assign newer_post = post %}
+    {% endif %}
+    {% endfor %}
+
+    <nav class="mt-12 border-t border-stone-200 pt-6" aria-label="Journal entries">
+        <div class="grid grid-cols-2 gap-4">
+            {% if newer_post %}
+            <a href="{{ newer_post.url | relative_url }}"
+                class="group rounded-xl border border-stone-200 bg-white p-4 transition-colors hover:border-amber-700/50">
+                <span class="text-xs font-semibold uppercase tracking-wider text-stone-500 group-hover:text-amber-800">
+                    <span aria-hidden="true">&larr;</span> Newer entry
+                </span>
+                <span class="mt-1 block font-serif font-bold text-stone-900 group-hover:text-amber-800">
+                    {{ newer_post.title }}
+                </span>
+            </a>
+            {% else %}
+            <span></span>
+            {% endif %}
+
+            {% if older_post %}
+            <a href="{{ older_post.url | relative_url }}"
+                class="group rounded-xl border border-stone-200 bg-white p-4 text-right transition-colors hover:border-amber-700/50">
+                <span class="text-xs font-semibold uppercase tracking-wider text-stone-500 group-hover:text-amber-800">
+                    Older entry <span aria-hidden="true">&rarr;</span>
+                </span>
+                <span class="mt-1 block font-serif font-bold text-stone-900 group-hover:text-amber-800">
+                    {{ older_post.title }}
+                </span>
+            </a>
+            {% else %}
+            <span></span>
+            {% endif %}
+        </div>
+    </nav>
 </article>
 
 <style>
